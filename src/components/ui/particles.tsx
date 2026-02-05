@@ -1,3 +1,5 @@
+"use client";
+
 import React, {
   ComponentPropsWithoutRef,
   useEffect,
@@ -5,7 +7,7 @@ import React, {
   useState,
 } from "react"
 
-import { cn } from "/home/rox/Work/technorian/apex-hackthon/src/lib/utils"
+import { cn } from "../../lib/utils"
 
 interface MousePosition {
   x: number
@@ -96,7 +98,7 @@ export const Particles: React.FC<ParticlesProps> = ({
   const canvasSize = useRef<{ w: number; h: number }>({ w: 0, h: 0 })
   const dpr = typeof window !== "undefined" ? window.devicePixelRatio : 1
   const rafID = useRef<number | null>(null)
-  const resizeTimeout = useRef<NodeJS.Timeout | null>(null)
+  const resizeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     if (canvasRef.current) {
@@ -156,8 +158,12 @@ export const Particles: React.FC<ParticlesProps> = ({
 
   const resizeCanvas = () => {
     if (canvasContainerRef.current && canvasRef.current && context.current) {
-      canvasSize.current.w = canvasContainerRef.current.offsetWidth
-      canvasSize.current.h = canvasContainerRef.current.offsetHeight
+      // Use viewport dimensions if container has no size
+      const containerWidth = canvasContainerRef.current.offsetWidth || window.innerWidth
+      const containerHeight = canvasContainerRef.current.offsetHeight || window.innerHeight
+      
+      canvasSize.current.w = containerWidth
+      canvasSize.current.h = containerHeight
 
       canvasRef.current.width = canvasSize.current.w * dpr
       canvasRef.current.height = canvasSize.current.h * dpr
@@ -304,6 +310,14 @@ export const Particles: React.FC<ParticlesProps> = ({
       className={cn("pointer-events-none", className)}
       ref={canvasContainerRef}
       aria-hidden="true"
+      style={{ 
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: '100vw',
+        height: '100vh',
+        ...props.style 
+      }}
       {...props}
     >
       <canvas ref={canvasRef} className="size-full" />
